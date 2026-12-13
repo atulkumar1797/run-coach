@@ -226,7 +226,49 @@ function pickVoice() {
   voice = vs.find((v) => v.lang === 'en-IN') || vs.find((v) => v.lang.startsWith('en-GB')) || vs.find((v) => v.lang.startsWith('en'));
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+/* ---------- on-screen cue, vibration, pocket mode (styles added here so only this file changes) ---------- */
+{
+  const st = document.createElement('style');
+  st.textContent = `#rCue{margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.28);font-size:26px;font-weight:850;line-height:1.2;min-height:62px;transition:opacity .4s}
+#rCue:empty{opacity:0}
+#run .ctrl{grid-template-columns:1fr 1fr 1fr}
+#rPocket{background:rgba(0,0,0,.28);color:#fff}
+#pocket{position:fixed;inset:0;z-index:30;background:#000;color:#777;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;font-weight:700;user-select:none;-webkit-user-select:none}
+#pocket .pc{font-size:30px;color:#bbb;line-height:1.2;max-width:90%}
+#pocket .pt{font-size:56px;color:#999;font-variant-numeric:tabular-nums}
+#hapWrap{position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none}`;
+  document.head.appendChild(st);
+  const cue = document.createElement('div'); cue.id = 'rCue'; cue.setAttribute('aria-live', 'assertive');
+  $('#rNext').after(cue);
+  const pb = document.createElement('button'); pb.id = 'rPocket'; pb.textContent = 'Pocket mode';
+  $('#run .ctrl').prepend(pb);
+  const pk = document.createElement('div'); pk.id = 'pocket'; pk.className = 'hide';
+  pk.innerHTML = '<div class="pt" id="pkT"></div><div class="pc" id="pkC"></div><div class="small">Double-tap to show the screen</div>';
+  document.body.appendChild(pk);
+  // iPhone has no vibration API for websites. Tapping an iOS 18 "switch" toggle gives a small haptic tick: we use that.
+  const hw = document.createElement('div'); hw.id = 'hapWrap';
+  hw.innerHTML = '<input type="checkbox" switch id="hapSw"><label for="hapSw" id="hapLb">.</label>';
+  document.body.appendChild(hw);
+  pb.onclick = () => { pk.classList.remove('hide'); };
+  let lastTap = 0;
+  pk.addEventListener('click', () => { const t = Date.now(); if (t - lastTap < 450) pk.classList.add('hide'); lastTap = t; });
+}
+let cueTimer;
+function showCue(text) {
+  const c = $('#rCue'); if (!c) return;
+  c.textContent = text; $('#pkC').textContent = text;
+  clearTimeout(cueTimer);
+  cueTimer = setTimeout(() => { c.textContent = ''; $('#pkC').textContent = ''; }, 12000);
+}
+function buzz(long) {
+  try {
+    if (navigator.vibrate) { navigator.vibrate(long ? [300, 120, 300] : 200); return; }
+    const lb = $('#hapLb'); lb.click(); if (long) setTimeout(() => lb.click(), 180);
+  } catch {}
+}
+
 function say(text, force) {
+  if (R && !R.ended) { showCue(text); buzz(/^(Run|Walk|Stride|Last|Workout)/.test(text)); }
   if ((!S.settings.voice && !force) || !('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;
@@ -299,6 +341,7 @@ function tick() {
   const nxt = w.segs[i + 1];
   $('#rNext').textContent = w.type === 'free' ? 'Tap End when you finish' : nxt ? `Next: ${segWord[nxt.k]} ${minutesWords(nxt.sec)}` : 'Last part';
   $('#rElapsed').textContent = clock(e);
+  $('#pkT').textContent = `${$('#rSeg').textContent} ${$('#rLeft').textContent}`;
   [...$('#rBar').children].forEach((b, k) => b.classList.toggle('on', k <= i));
   $('#rDist').textContent = (R.dist / 1000).toFixed(2);
   const cur = rollingPace();
@@ -399,6 +442,7 @@ function finish(complete) {
   if (complete) { beep(880, 200, 3); say(`Workout complete. ${km >= 0.1 ? km.toFixed(2) + ' kilometres.' : ''} How is your knee?`); }
   R.result = { dur: Math.round(e), dist: km >= 0.05 ? +km.toFixed(2) : null, complete, splits: R.kmMarks };
   $('#run').classList.add('hide');
+  $('#pocket').classList.add('hide');
   showDone();
 }
 
