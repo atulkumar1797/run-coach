@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Run Coach</title>
+<meta name="theme-color" content="#d4462a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Run Coach">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#121110);--card:light-dark(#fff,#1d1b19);--ink:light-dark(#171513,#f3efea);--mut:light-dark(#6b645d,#a39a91);--line:light-dark(#e6dfd7,#2e2a27);--red:#d4462a;--redd:#a8321b;--walk:light-dark(#2b2724,#3a3531);--ok:#2f7d4f;--warn:#c27c0e;
+--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-stretch:112%;font-weight:850;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+header.top{background:var(--red);color:#fff;padding:calc(var(--safe-t) + 18px) 18px 22px;position:relative;overflow:hidden}
+header.top h1{font-size:34px;font-stretch:125%}
+header.top p{margin:6px 0 0;opacity:.92}
+.lanes{position:absolute;inset:auto -40px -60px auto;width:260px;height:160px;border-radius:50%;border:3px solid rgba(255,255,255,.28);box-shadow:0 0 0 16px rgba(255,255,255,.0),0 0 0 19px rgba(255,255,255,.22),0 0 0 35px rgba(255,255,255,0),0 0 0 38px rgba(255,255,255,.16)}
+.count{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.count b{display:block;font-size:30px;font-stretch:125%;font-weight:900;line-height:1}
+.count span{font-size:13px;opacity:.9}
+main{padding:16px 16px calc(var(--safe-b) + 96px);max-width:720px;margin:0 auto;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:26px}
+.card h3{font-size:19px;margin-bottom:8px}
+.kick{font-size:14px;color:var(--mut);margin:0 0 6px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.bar{display:flex;height:34px;border-radius:9px;overflow:hidden;gap:2px;margin:14px 0 6px}
+.bar i{display:block;height:100%}
+.bar .run,.bar .stride{background:var(--red)}.bar .walk{background:var(--walk)}.bar .warm,.bar .cool{background:var(--line)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.facts div{border-top:2px solid var(--ink);padding-top:6px}
+.facts b{display:block;font-size:22px;font-stretch:112%;font-weight:850}
+.facts span{font-size:13px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:14px;border:0;font-weight:800;font-size:17px;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1}
+.note{border-left:4px solid var(--warn);padding:10px 12px;background:light-dark(#fff6e6,#2a2214);border-radius:0 10px 10px 0;font-size:15px}
+.note.bad{border-color:var(--red);background:light-dark(#fdebe7,#2c1915)}
+.note.good{border-color:var(--ok);background:light-dark(#e9f5ee,#14241a)}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check input{width:24px;height:24px;accent-color:var(--red);flex:none}
+ul.check label{flex:1}
+ul.check span{color:var(--mut);font-size:14px;white-space:nowrap}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b);z-index:5}
+nav.tabs button{background:none;border:0;min-height:58px;font-size:14px;font-weight:700;color:var(--mut)}
+nav.tabs button[aria-current=page]{color:var(--red)}
+.week{padding:14px 0;border-bottom:1px solid var(--line)}
+.week:last-child{border:0}
+.week h3{font-size:17px;margin:0 0 2px}
+.wo{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.wo .d{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.tag.done{background:var(--ok);color:#fff}.tag.next{background:var(--red);color:#fff}.tag.skip{opacity:.6}
+.road{display:grid;gap:0}
+.road div{display:grid;grid-template-columns:18px 1fr;gap:12px;padding-bottom:14px;position:relative}
+.road div::before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid var(--red);margin-top:4px;background:var(--card);z-index:1}
+.road div:first-child::before{background:var(--red)}
+.road div::after{content:"";position:absolute;left:6px;top:18px;bottom:0;width:2px;background:var(--line)}
+.road div:last-child::after{display:none}
+.road b{display:block}
+.prow{display:grid;grid-template-columns:70px 1fr 54px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.prow .t{height:14px;border-radius:4px;background:var(--red)}
+.prow .t.slow{background:var(--walk)}
+.lrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lrow:last-child{border:0}
+.lrow .r{text-align:right;font-weight:800}
+.lrow .s{grid-column:1/-1;color:var(--mut);font-size:13px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:700;margin-bottom:12px}
+label.f input,label.f select,label.f textarea{font-size:16px;font-weight:400;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);min-height:48px;width:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.knee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.knee button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px}
+.knee button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+/* run screen */
+#run{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;color:#fff;background:#1a1715;padding:calc(var(--safe-t) + 14px) 18px calc(var(--safe-b) + 16px);transition:background .4s}
+#run.run,#run.stride{background:var(--red)}
+#run.walk{background:#24201d}
+#run.warm,#run.cool{background:#3b3430}
+#run .lbl{font-size:15px;font-weight:700;opacity:.85;display:flex;justify-content:space-between;gap:8px}
+#run .seg{font-size:64px;font-stretch:125%;font-weight:900;line-height:1;margin-top:18px}
+#run .left{font-size:min(30vw,170px);font-weight:900;font-stretch:112%;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-2px;margin:6px 0}
+#run .nextup{font-size:17px;opacity:.9}
+#run .rbar{display:flex;height:12px;gap:2px;border-radius:6px;overflow:hidden;margin:18px 0 8px;background:rgba(255,255,255,.15);position:relative}
+#run .rbar i{height:100%;background:rgba(255,255,255,.28)}
+#run .rbar i.on{background:#fff}
+#run .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-top:auto;padding-top:16px}
+#run .stats b{display:block;font-size:36px;font-weight:900;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1}
+#run .stats span{font-size:13px;opacity:.85}
+#run .pace.fast b{color:#ffe27a}
+#run .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#run .ctrl button{min-height:60px;border-radius:16px;border:0;font-size:18px;font-weight:850}
+#run .ctrl .p{background:#fff;color:#1a1715}
+#run .ctrl .e{background:rgba(0,0,0,.28);color:#fff}
+#run .gps{font-size:13px;opacity:.85}
+#done{position:fixed;inset:0;z-index:21;background:var(--bg);overflow:auto;padding:calc(var(--safe-t) + 18px) 16px calc(var(--safe-b) + 24px)}
+#done .in{max-width:640px;margin:0 auto;display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="lanes"></div>
+  <h1>Run Coach</h1>
+  <p id="goalLine">Chandigarh 10K · Sun 28 Feb 2027</p>
+  <div class="count" id="count"></div>
+</header>
+
+<main id="v-today"></main>
+<main id="v-plan" class="hide"></main>
+<main id="v-log" class="hide"></main>
+<main id="v-set" class="hide"></main>
+
+<nav class="tabs">
+  <button data-v="today" aria-current="page">Today</button>
+  <button data-v="plan">Plan</button>
+  <button data-v="log">Runs</button>
+  <button data-v="set">Settings</button>
+</nav>
+
+<section id="run" class="hide" aria-live="polite">
+  <div class="lbl"><span id="rTitle"></span><span id="rGps" class="gps">GPS…</span></div>
+  <div class="seg" id="rSeg">Warm-up</div>
+  <div class="left" id="rLeft">5:00</div>
+  <div class="nextup" id="rNext"></div>
+  <div class="rbar" id="rBar"></div>
+  <div class="lbl"><span id="rElapsed">0:00</span><span id="rTotal"></span></div>
+  <div class="stats">
+    <div><b id="rDist">0.00</b><span>km</span></div>
+    <div class="pace" id="rPaceBox"><b id="rPace">–</b><span>pace now /km</span></div>
+    <div><b id="rAvg">–</b><span>average /km</span></div>
+    <div><b id="rKm">–</b><span>last km</span></div>
+  </div>
+  <div class="ctrl">
+    <button class="p" id="rPause">Pause</button>
+    <button class="e" id="rEnd">End</button>
+  </div>
+</section>
+
+<section id="done" class="hide"><div class="in" id="doneIn"></div></section>
+
+<script src="plan.js"></script>
+<script src="history.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
